@@ -27,12 +27,10 @@ async function query(sql, params) {
 
 app.use(express.json());
 
-app.post("/api/sensor", (req, res) => {
-    console.log(req.body);
-    res.json({
-        message: "Sensor data received"
-    });
+app.get('/', (req, res) => {
+    res.sendFile(__dirname + '/public/index.html');
 });
+
 
 app.post("/api/sensor", async (req, res) => {
 
