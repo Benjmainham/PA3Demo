@@ -3,7 +3,7 @@
 
 
 char ssid[] = "CenturyLink3555";
-char pass[] = "3773dcfmc4c4ue";
+char pass[] = "";
 
 char server[] = "16.145.91.174";
 int port = 3000;
