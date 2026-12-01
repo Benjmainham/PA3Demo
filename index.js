@@ -1,18 +1,26 @@
 
-const express = require('express');
-const multer = require('multer');
-const mysql = require('mysql2/promise');
+import 'dotenv/config';
+
+import express from 'express';
+import mysql from 'mysql2/promise';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+import { sendSMS } from './twilio.js';
 
 const app = express();
 const port = process.env.PORT || 3000;
 
+// Set up the project directory for ES modules
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 app.use(express.static(__dirname));
 app.use(express.json());
 
-const upload = multer();
-
 let connection = null;
 
+// Connect to MySQL
 async function query(sql, params) {
     if (!connection) {
         connection = await mysql.createConnection({
@@ -36,7 +44,7 @@ app.get('/api/status', (req, res) => {
 
 // Homepage
 app.get('/', (req, res) => {
-    res.sendFile(__dirname + '/index.html');
+    res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 // Receive Arduino sensor data
@@ -91,6 +99,44 @@ app.post("/api/sensor", async (req, res) => {
 
         res.status(500).json({
             message: "Database error"
+        });
+    }
+});
+
+// Send an SMS using the Twilio module
+app.post("/api/send-sms", async (req, res) => {
+    try {
+        const to = req.body.to || process.env.MY_PHONE_NUMBER;
+        const body = req.body.body;
+
+        // Check incoming SMS information
+        if (
+            typeof to !== "string" ||
+            typeof body !== "string" ||
+            to.trim() === "" ||
+            body.trim() === ""
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "A valid phone number and message are required."
+            });
+        }
+
+        // Call the imported Twilio function
+        const message = await sendSMS(to, body);
+
+        res.json({
+            success: true,
+            message: "SMS submitted successfully.",
+            sid: message.sid
+        });
+
+    } catch (error) {
+        console.error("SMS error:", error.message);
+
+        res.status(500).json({
+            success: false,
+            message: "SMS submission failed."
         });
     }
 });
