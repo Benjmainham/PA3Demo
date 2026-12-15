@@ -1,6 +1,6 @@
 
 #include <WiFiS3.h>
-
+#include <DHT.h>
 
 char ssid[] = "CenturyLink3555";
 char pass[] = "";
@@ -8,10 +8,11 @@ char pass[] = "";
 char server[] = "16.145.91.174";
 int port = 3000;
 
-// Example:
-// server = "your-app.onrender.com";
-// port = 80;
+// DHT11 Sensor
+#define DHTPIN 2
+#define DHTTYPE DHT11
 
+DHT dht(DHTPIN, DHTTYPE);
 
 WiFiClient client;
 
@@ -22,6 +23,10 @@ const unsigned long interval = 5000;
 void setup() {
 
     Serial.begin(9600);
+
+    dht.begin();
+
+    delay(2000);
 
     while (WiFi.status() != WL_CONNECTED) {
 
@@ -39,14 +44,23 @@ void setup() {
 
 }
 
-
 void sendSensorData() {
 
-    // Sample temperature and humidity
+    // Read actual DHT11 temperature in Fahrenheit
+    float temperature = dht.readTemperature(true);
 
-    float temperature = 72.5;
-    float humidity = 41.0;
+    // Read actual humidity percentage
+    float humidity = dht.readHumidity();
 
+    // Check if sensor readings failed
+    if (isnan(temperature) || isnan(humidity)) {
+
+        Serial.println("Failed to read DHT11 sensor!");
+        return;
+
+    }
+
+    // Build JSON data
     String jsonData = "{";
     jsonData += "\"temperature\":";
     jsonData += String(temperature, 1);
@@ -74,9 +88,18 @@ void sendSensorData() {
 
         client.println();
 
-        client.println(jsonData);
+        client.print(jsonData);
 
         Serial.println("Sensor data sent.");
+
+        Serial.print("Temperature: ");
+        Serial.print(temperature);
+        Serial.println(" F");
+
+        Serial.print("Humidity: ");
+        Serial.print(humidity);
+        Serial.println(" %");
+
         Serial.println(jsonData);
 
         // Read server response
@@ -110,7 +133,6 @@ void sendSensorData() {
 
 }
 
-
 void loop() {
 
     if (WiFi.status() != WL_CONNECTED) {
@@ -120,7 +142,9 @@ void loop() {
         WiFi.begin(ssid, pass);
 
         while (WiFi.status() != WL_CONNECTED) {
+
             delay(1000);
+
             Serial.println("Connecting to Wi-Fi...");
         }
 
