@@ -3,9 +3,9 @@
 #include <DHT.h>
 
 char ssid[] = "CenturyLink3555";
-char pass[] = "";
+char pass[] = "3773dcfmc4c4ue";
 
-char server[] = "16.145.91.174";
+char server[] = "52.13.60.32";
 int port = 3000;
 
 // DHT11 Sensor
