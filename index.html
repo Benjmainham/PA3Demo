@@ -1,14 +1,68 @@
+
 <!DOCTYPE html>
-
-<html>
-
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT Sensor Dashboard</title>
 
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="dashboard.js" defer></script>
 </head>
 
 <body>
-<h1> hello world</h1>
+
+    <header>
+        <h1>IoT Temperature & Humidity Dashboard</h1>
+        <p>Live environmental sensor data from the Arduino Uno R4 WiFi</p>
+    </header>
+
+    <main>
+
+        <section class="chart-card">
+            <h2>Average Temperature by Hour</h2>
+            <p>Average sensor temperature across the last six hours.</p>
+            <canvas id="hourlyChart"></canvas>
+        </section>
+
+        <section class="chart-card">
+            <h2>Temperature Readings Over Time</h2>
+            <p>The latest 100 recorded temperature readings.</p>
+            <canvas id="temperatureChart"></canvas>
+        </section>
+
+        <section class="chart-card">
+            <h2>Interactive Sensor Data</h2>
+            <p>Choose a sensor measurement and time range to explore the data.</p>
+
+            <div class="controls">
+
+                <label for="metric">Sensor Measurement:</label>
+                <select id="metric">
+                    <option value="temperature">Temperature (°F)</option>
+                    <option value="humidity">Humidity (%)</option>
+                </select>
+
+                <label for="range">Time Range:</label>
+                <select id="range">
+                    <option value="30m">Last 30 Minutes</option>
+                    <option value="1h" selected>Last 1 Hour</option>
+                    <option value="3h">Last 3 Hours</option>
+                    <option value="all">All Data</option>
+                </select>
+
+                <button id="updateChart">Update Visualization</button>
+
+            </div>
+
+            <canvas id="dynamicChart"></canvas>
+
+            <p id="chartStatus">Select your options to load data.</p>
+        </section>
+
+    </main>
 
 </body>
-
 </html>
