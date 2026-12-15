@@ -18,7 +18,7 @@ WiFiClient client;
 
 // Send data every 5 seconds
 unsigned long previousMillis = 0;
-const unsigned long interval = 5000;
+const unsigned long interval = 3000;
 
 void setup() {
 
